@@ -7,7 +7,7 @@ class StringUtils:
         """
         Принимает на вход текст, делает первую букву заглавной
         и возвращает этот же текст
-        Пример: `capitilize("skypro") -> "Skypro"`
+        Пример: `capitalize("skypro") -> "Skypro"`
         """
         return string.capitalize()
 
@@ -20,6 +20,19 @@ class StringUtils:
         while string.startswith(whitespace):
             string = string.removeprefix(whitespace)
         return string
+
+    def to_list(self, string: str, delimeter: str = ",") -> list[str]:
+        """
+        Принимает на вход текст с разделителем и возвращает список строк.
+        Параметры:
+            `string` - строка для обработки
+            `delimeter` - разделитель строк. По умолчанию запятая (",")
+        Пример 1: `to_list("a,b,c,d") -> ["a", "b", "c", "d"]`
+        Пример 2: `to_list("1:2:3", ":") -> ["1", "2", "3"]`
+        """
+        if self.is_empty(string):
+            return []
+        return string.split(delimeter)
 
     def contains(self, string: str, symbol: str) -> bool:
         """
@@ -51,3 +64,56 @@ class StringUtils:
         if self.contains(string, symbol):
             string = string.replace(symbol, "")
         return string
+
+    def starts_with(self, string: str, symbol: str) -> bool:
+        """
+        Возвращает `True`, если строка начинается с заданного символа
+        и `False` - если нет
+        Параметры:
+            `string` - строка для обработки
+            `symbol` - искомый символ
+        Пример 1: `starts_with("SkyPro", "S") -> True`
+        Пример 2: `starts_with("SkyPro", "P") -> False`
+        """
+        return string.startswith(symbol)
+
+    def end_with(self, string: str, symbol: str) -> bool:
+        """
+        Возвращает `True`, если строка заканчивается заданным символом
+        и `False` - если нет
+        Параметры:
+            `string` - строка для обработки
+            `symbol` - искомый символ
+        Пример 1: `end_with("SkyPro", "o") -> True`
+        Пример 2: `end_with("SkyPro", "y") -> False`
+        """
+        return string.endswith(symbol)
+
+    def is_empty(self, string: str) -> bool:
+        """
+        Возвращает `True`, если строка пустая и `False` - если нет
+        Пример 1: `is_empty("") -> True`
+        Пример 2: `is_empty(" ") -> True`
+        Пример 3: `is_empty("SkyPro") -> False`
+        """
+        string = self.trim(string)
+        return string == ""
+
+    def list_to_string(self, lst: list, joiner: str = ", ") -> str:
+        """
+        Преобразует список элементов в строку с указанным разделителем
+        Параметры:
+            `lst` - список элементов
+            `joiner` - разделитель элементов в строке. По умолчанию запятая (", ")
+        Пример 1: `list_to_string([1, 2, 3, 4]) -> "1, 2, 3, 4"`
+        Пример 2: `list_to_string(["Sky", "Pro"], "-") -> "Sky-Pro"`
+        """
+        length = len(lst)
+        if length == 0:
+            return ""
+
+        res = ""
+        for i in range(0, length - 1):
+            res += str(lst[i]) + joiner
+        res += str(lst[-1])
+        return res
