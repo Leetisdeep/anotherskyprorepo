@@ -7,23 +7,22 @@ def utils():
     return StringUtils()
 
 
-# ========== capitilize ==========
+# ========== capitalize ==========
 
-def test_capitilize_positive(utils):
+def test_capitalize_positive(utils):
     """Позитивный тест: обычная строка."""
-    assert utils.capitilize("skypro") == "Skypro"
+    assert utils.capitalize("skypro") == "Skypro"
 
 
-def test_capitilize_empty_string(utils):
+def test_capitalize_empty_string(utils):
     """Негативный тест: пустая строка."""
-    assert utils.capitilize("") == ""
+    assert utils.capitalize("") == ""
 
 
-def test_capitilize_none(utils):
+@pytest.mark.xfail(reason="Дефект: метод падает с AttributeError при передаче None")
+def test_capitalize_none(utils):
     """Негативный тест: None."""
-    # Здесь может быть дефект — код упадёт с AttributeError
-    # Ожидаемое поведение: вернуть None или пустую строку
-    # Фактическое: AttributeError
+    assert utils.capitalize(None) is None
 
 
 # ========== trim ==========
@@ -60,9 +59,10 @@ def test_to_list_empty_string(utils):
     assert utils.to_list("") == []
 
 
+@pytest.mark.xfail(reason="Дефект: метод падает с AttributeError при передаче None")
 def test_to_list_none(utils):
     """Негативный тест: None."""
-    # Здесь может быть дефект
+    assert utils.to_list(None) == []
 
 
 # ========== contains ==========
