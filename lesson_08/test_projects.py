@@ -1,7 +1,6 @@
 import uuid
 from yougile_api import YougileProjectsApi
 
-
 # ======================== POST /api-v2/projects ========================
 
 
@@ -14,8 +13,18 @@ def test_create_project_positive(api_client: YougileProjectsApi):
     assert "id" in body
     assert isinstance(body["id"], str)
 
-    # Очистка созданного проекта
-    api_client.update_project(body["id"], {"deleted": True})
+    project_id = body["id"]
+    try:
+        get_response = api_client.get_project(project_id)
+        assert get_response.status_code == 200
+        assert get_response.json()["title"] == payload["title"]
+    finally:
+        del_response = api_client.update_project(
+            project_id, {"deleted": True}
+        )
+        assert del_response.status_code == 200
+        check_deleted = api_client.get_project(project_id)
+        assert check_deleted.json().get("deleted") is True
 
 
 def test_create_project_empty_title_negative(api_client: YougileProjectsApi):
@@ -24,7 +33,12 @@ def test_create_project_empty_title_negative(api_client: YougileProjectsApi):
 
     assert response.status_code == 400
     body = response.json()
-    assert "message" in body or "error" in body
+    messages = (
+        body["message"]
+        if isinstance(body["message"], list)
+        else [body["message"]]
+    )
+    assert any("title" in msg.lower() for msg in messages)
 
 
 def test_create_project_without_title_negative(api_client: YougileProjectsApi):
@@ -33,7 +47,12 @@ def test_create_project_without_title_negative(api_client: YougileProjectsApi):
 
     assert response.status_code == 400
     body = response.json()
-    assert "message" in body or "error" in body
+    messages = (
+        body["message"]
+        if isinstance(body["message"], list)
+        else [body["message"]]
+    )
+    assert any("title" in msg.lower() for msg in messages)
 
 
 # ======================== GET /api-v2/projects/{id} ====================
@@ -56,7 +75,7 @@ def test_get_project_nonexistent_id_negative(api_client: YougileProjectsApi):
 
     assert response.status_code == 404
     body = response.json()
-    assert "message" in body or "error" in body
+    assert "not found" in str(body["message"]).lower()
 
 
 # ======================== PUT /api-v2/projects/{id} ====================
@@ -73,7 +92,6 @@ def test_update_project_positive(
     assert response.status_code == 200
     assert response.json()["id"] == created_project
 
-    # Проверяем через GET, что название действительно обновилось
     get_response = api_client.get_project(created_project)
     assert get_response.status_code == 200
     assert get_response.json()["title"] == new_title
@@ -86,7 +104,12 @@ def test_update_project_empty_title_negative(
 
     assert response.status_code == 400
     body = response.json()
-    assert "message" in body or "error" in body
+    messages = (
+        body["message"]
+        if isinstance(body["message"], list)
+        else [body["message"]]
+    )
+    assert any("title" in msg.lower() for msg in messages)
 
 
 def test_update_project_nonexistent_id_negative(
@@ -97,4 +120,4 @@ def test_update_project_nonexistent_id_negative(
 
     assert response.status_code == 404
     body = response.json()
-    assert "message" in body or "error" in body
+    assert "not found" in str(body["message"]).lower()
